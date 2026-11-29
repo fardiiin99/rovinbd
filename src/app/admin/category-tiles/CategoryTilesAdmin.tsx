@@ -2,6 +2,7 @@
 import { useState } from 'react';
 import { useRouter } from 'next/navigation';
 import type { CategoryTile } from '@/lib/db';
+import { HOME_PRODUCT_TILE_LIMIT } from '@/components/CategoryShowcase';
 
 const BLANK_PRODUCT: Omit<CategoryTile, 'id'> = {
   kind: 'product', label: '', sublabel: '', link: '/shop?cat=', image: '/placeholder.svg', bgColor: '#e7e5e4', order: 99,
@@ -31,8 +32,8 @@ export default function CategoryTilesAdmin({ initial }: { initial: CategoryTile[
           <button onClick={() => setAdding(BLANK_FEATURE)} className="btn btn-outline text-sm py-1.5">+ Add Banner</button>
         </div>
         <div className="grid md:grid-cols-2 gap-4">
-          {featureTiles.map((t) => (
-            <TileCard key={t.id} tile={t} onEdit={() => setEditing(t)} onDelete={() => handleDelete(t.id)} aspect="aspect-[16/6]" />
+          {featureTiles.map((t, i) => (
+            <TileCard key={t.id} tile={t} onHome={i < 2} onEdit={() => setEditing(t)} onDelete={() => handleDelete(t.id)} aspect="aspect-[16/6]" />
           ))}
         </div>
       </section>
@@ -43,8 +44,8 @@ export default function CategoryTilesAdmin({ initial }: { initial: CategoryTile[
           <button onClick={() => setAdding(BLANK_PRODUCT)} className="btn btn-outline text-sm py-1.5">+ Add Tile</button>
         </div>
         <div className="grid grid-cols-2 md:grid-cols-4 gap-4">
-          {productTiles.map((t) => (
-            <TileCard key={t.id} tile={t} onEdit={() => setEditing(t)} onDelete={() => handleDelete(t.id)} aspect="aspect-[4/3]" />
+          {productTiles.map((t, i) => (
+            <TileCard key={t.id} tile={t} onHome={i < HOME_PRODUCT_TILE_LIMIT} onEdit={() => setEditing(t)} onDelete={() => handleDelete(t.id)} aspect="aspect-[4/3]" />
           ))}
         </div>
       </section>
@@ -55,15 +56,18 @@ export default function CategoryTilesAdmin({ initial }: { initial: CategoryTile[
   );
 }
 
-function TileCard({ tile, onEdit, onDelete, aspect }: { tile: CategoryTile; onEdit: () => void; onDelete: () => void; aspect: string }) {
+function TileCard({ tile, onHome, onEdit, onDelete, aspect }: { tile: CategoryTile; onHome: boolean; onEdit: () => void; onDelete: () => void; aspect: string }) {
   return (
-    <div className="card overflow-hidden">
+    <div className={`card overflow-hidden ${onHome ? '' : 'opacity-60'}`}>
       <div className={`relative ${aspect}`} style={{ backgroundColor: tile.bgColor }}>
         <img
           src={tile.image}
           alt={tile.label}
           className="absolute inset-0 w-full h-full object-cover"
         />
+        <span className={`absolute right-2 top-2 z-10 rounded px-1.5 py-0.5 text-[11px] font-semibold ${onHome ? 'bg-green-600 text-white' : 'bg-white/90 text-stone-600'}`}>
+          {onHome ? 'On homepage' : 'Not on homepage'} · #{tile.order}
+        </span>
         {tile.kind === 'feature' && (
           <div className="absolute inset-0 flex items-center justify-center bg-black/30">
             <div className="text-center px-4">
@@ -223,6 +227,21 @@ function TileEditor({ initial, onClose }: { initial: CategoryTile; onClose: () =
         <div>
           <label className="label">Link</label>
           <input className="input" value={form.link} onChange={(e) => setForm({ ...form, link: e.target.value })} placeholder="/shop?cat=classic" />
+        </div>
+
+        <div>
+          <label className="label">Position</label>
+          <input
+            type="number"
+            step={1}
+            className="input w-32"
+            value={form.order}
+            onChange={(e) => setForm({ ...form, order: Math.trunc(Number(e.target.value) || 0) })}
+          />
+          <p className="text-xs text-stone-500 mt-1">
+            Lower comes first. The homepage shows the first {form.kind === 'feature' ? 2 : HOME_PRODUCT_TILE_LIMIT}{' '}
+            {form.kind === 'feature' ? 'banners' : 'product tiles'}.
+          </p>
         </div>
 
         <div>

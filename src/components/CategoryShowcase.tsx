@@ -1,11 +1,14 @@
 import Link from 'next/link';
 import type { CategoryTile } from '@/lib/db';
 
+// How many product tiles (in position order) the homepage shows; admin marks these.
+export const HOME_PRODUCT_TILE_LIMIT = 6;
+
 // Editorial grid: tiles go in pairs whose widths alternate 3:2 then 2:3, with
 // the label and a "Shop Now" link in the top-left corner of each photo.
 export default function CategoryShowcase({ tiles }: { tiles: CategoryTile[] }) {
   const features = tiles.filter((t) => t.kind === 'feature').slice(0, 2);
-  const products = tiles.filter((t) => t.kind === 'product').slice(0, 4);
+  const products = tiles.filter((t) => t.kind === 'product').slice(0, HOME_PRODUCT_TILE_LIMIT);
   const ordered = [...features, ...products];
   if (ordered.length === 0) return null;
 

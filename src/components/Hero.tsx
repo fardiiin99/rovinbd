@@ -2,7 +2,9 @@
 
 import { useEffect, useRef } from 'react';
 
-const columns = [['street', 'fashion', 'style'], ['personal', 'bold', 'bandana']];
+// Each column reads top to bottom. The bottom row sits beside the character's
+// shoulders, so keep those words short (about 6 letters at most).
+const columns = [['haute', 'street', 'wear'], ['runway', 'ready', 'looks']];
 const characterUrl = '/images/rovin-character-bandana.png';
 
 export default function Hero() {
@@ -44,7 +46,7 @@ export default function Hero() {
             <span aria-hidden="true" className="beyond-title-layer beyond-title-green">ROVIN</span>
             <h1 className="relative text-white">ROVIN</h1>
           </div>
-          <p className="beyond-tagline md:hidden">Street · Fashion · Bold bandanas</p>
+          <p className="beyond-tagline md:hidden">Runway-ready streetwear</p>
         </div>
 
         <div className="beyond-words pointer-events-none absolute inset-x-0 hidden md:flex items-end justify-between px-[5vw]">

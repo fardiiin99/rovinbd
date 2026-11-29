@@ -5,7 +5,7 @@ import { db, type Product } from '@/lib/db';
 // the pixel/CAPI send. Connect via Commerce Manager → Catalog → Data Feed.
 
 // Categories kept out of the Meta catalog on purpose, even while live in the shop.
-const FEED_EXCLUDED_CATEGORIES = new Set(['beanies']);
+const FEED_EXCLUDED_CATEGORIES = new Set(['beanies', 'belts']);
 
 function csvField(value: string): string {
   // RFC-4180: wrap in quotes, double any internal quotes.

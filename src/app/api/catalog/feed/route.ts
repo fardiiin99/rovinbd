@@ -4,6 +4,9 @@ import { db, type Product } from '@/lib/db';
 // One row per product; `id` column = product.id so it matches the content_ids
 // the pixel/CAPI send. Connect via Commerce Manager → Catalog → Data Feed.
 
+// Categories kept out of the Meta catalog on purpose, even while live in the shop.
+const FEED_EXCLUDED_CATEGORIES = new Set(['beanies']);
+
 function csvField(value: string): string {
   // RFC-4180: wrap in quotes, double any internal quotes.
   return `"${String(value).replace(/"/g, '""')}"`;
@@ -19,7 +22,7 @@ function availability(p: Product): string {
 export async function GET(req: Request) {
   const host = req.headers.get('host') || 'www.rovinbd.com';
   const baseUrl = `https://${host}`;
-  const products = await db.listStoreProducts();
+  const products = (await db.listStoreProducts()).filter((p) => !FEED_EXCLUDED_CATEGORIES.has(p.category));
 
   const absImage = (image: string) =>
     image.startsWith('http') ? image : `${baseUrl}${image.startsWith('/') ? '' : '/'}${image}`;
